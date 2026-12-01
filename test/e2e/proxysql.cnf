@@ -1,0 +1,41 @@
+# ProxySQL configuration of the e2e tests: the admin interface for the
+# exporter (radmin, admin only works from localhost) and one MariaDB backend
+# (network alias "mysql") in three hostgroups. Hostgroups 10 and 20 form a
+# replication hostgroup with the comment "e2e-cluster", hostgroup 30 has none.
+datadir="/var/lib/proxysql"
+
+admin_variables=
+{
+	admin_credentials="admin:admin;radmin:radmin"
+	mysql_ifaces="0.0.0.0:6032"
+}
+
+mysql_variables=
+{
+	threads=2
+	interfaces="0.0.0.0:6033"
+	server_version="8.0.36"
+	monitor_username="root"
+	monitor_password="root"
+	monitor_connect_interval=2000
+	monitor_ping_interval=2000
+	monitor_read_only_interval=1000
+	commands_stats=true
+}
+
+mysql_servers=
+(
+	{ address="mysql", port=3306, hostgroup=10 },
+	{ address="mysql", port=3306, hostgroup=20 },
+	{ address="mysql", port=3306, hostgroup=30 }
+)
+
+mysql_replication_hostgroups=
+(
+	{ writer_hostgroup=10, reader_hostgroup=20, comment="e2e-cluster" }
+)
+
+mysql_users=
+(
+	{ username="app", password="app", default_hostgroup=10 }
+)

@@ -1,0 +1,46 @@
+# Local playground: MariaDB behind ProxySQL, the exporter and a client that
+# sends a few queries every second.
+#
+#   docker compose -f examples/docker-compose.yaml up
+#   curl -s localhost:9032/metrics | grep ^proxysql_
+services:
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: app
+      MARIADB_USER: app
+      MARIADB_PASSWORD: app
+
+  proxysql:
+    image: proxysql/proxysql:3.0.13
+    depends_on: [mariadb]
+    ports:
+      - "6032:6032"   # admin interface, for an exporter started with go run
+      - "6033:6033"   # MySQL interface
+    volumes:
+      - ./proxysql.cnf:/etc/proxysql.cnf:ro
+
+  proxysql-exporter:
+    image: ghcr.io/tentens-tech/proxysql-exporter:latest
+    depends_on: [proxysql]
+    environment:
+      MYSQL_DSN: radmin:radmin@tcp(proxysql:6032)/stats
+      EXCLUDE_QUERY_PATTERN: "'select @@%'"
+    ports:
+      - "9032:9032"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  client:
+    image: mariadb:11.4
+    depends_on: [proxysql]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          mariadb -h proxysql -P 6033 -u app -papp --skip-ssl app \
+            -e "select 1; select @@version; select sleep(0.01)" >/dev/null 2>&1
+          sleep 1
+        done
