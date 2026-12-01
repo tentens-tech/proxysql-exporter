@@ -241,7 +241,7 @@ jobs:
           docker pull ghcr.io/$REPO:$RELEASE_TAG
           \`\`\`
 
-          Verify the signature (keyless, Sigstore):
+          Verify the signature (keyless, Sigstore, needs cosign v3 or newer):
 
           \`\`\`bash
           cosign verify ghcr.io/$REPO:$RELEASE_TAG \\
