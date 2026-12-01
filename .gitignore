@@ -1,0 +1,12 @@
+.idea/
+.vscode/
+.env
+
+# Build and test output
+/proxysql-exporter
+bin/
+dist/
+build/
+coverage.out
+junit.xml
+test/e2e/.logs/

@@ -1,0 +1,79 @@
+# The exporter as a sidecar of ProxySQL: it reaches the admin interface on
+# localhost and is scraped on port 9032. Only the exporter container is shown
+# in full; merge it into your ProxySQL Deployment or StatefulSet.
+#
+# The exporter needs a user of admin-admin_credentials. ProxySQL accepts the
+# default "admin" user only from localhost, which is the case for a sidecar; set
+# a strong password for it, or add a dedicated user.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: proxysql-exporter
+type: Opaque
+stringData:
+  # go-sql-driver/mysql DSN of the ProxySQL admin interface
+  MYSQL_DSN: "admin:change-me@tcp(127.0.0.1:6032)/stats"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: proxysql
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: proxysql
+  template:
+    metadata:
+      labels:
+        app: proxysql
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9032"
+        prometheus.io/path: /metrics
+    spec:
+      containers:
+        - name: proxysql
+          image: proxysql/proxysql:3.0.13
+          ports:
+            - name: mysql
+              containerPort: 6033
+          # ... your ProxySQL configuration
+
+        - name: proxysql-exporter
+          image: ghcr.io/tentens-tech/proxysql-exporter:v1.3.0
+          envFrom:
+            - secretRef:
+                name: proxysql-exporter
+          env:
+            - name: COLLECT_INTERVAL
+              value: 15s
+            - name: QUERY_DIGEST_LIMIT
+              value: "20"
+            - name: EXCLUDE_QUERY_PATTERN
+              value: "'start tran%', 'set names%', 'commit%'"
+          ports:
+            - name: metrics
+              containerPort: 9032
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: metrics
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: metrics
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
