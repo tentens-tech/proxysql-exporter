@@ -46,6 +46,9 @@ using keyless signing (Sigstore, GitHub OIDC identity), so there is no key to ma
 
 ### Image signature
 
+Signatures are stored in the Sigstore bundle format and need cosign v3 or newer. Older versions report
+`no signatures found`.
+
 ```sh
 cosign verify ghcr.io/tentens-tech/proxysql-exporter:v1.3.0 \
   --certificate-identity-regexp '^https://github.com/tentens-tech/proxysql-exporter/\.github/workflows/release\.yml@refs/tags/v' \
