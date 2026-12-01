@@ -61,8 +61,8 @@ representative at an online or offline event.
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
 reported to the community leaders responsible for enforcement, privately through
 [GitHub](https://github.com/tentens-tech/proxysql-exporter/security/advisories/new)
-("Security" tab of the repository, "Report a vulnerability"), or by contacting
-a maintainer listed in [CODEOWNERS](.github/CODEOWNERS) directly.
+("Security" tab of the repository, "Report a vulnerability"), or by email to
+the maintainer at <slucheninov@gmail.com>.
 
 All complaints will be reviewed and investigated promptly and fairly.
 

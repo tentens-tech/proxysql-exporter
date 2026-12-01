@@ -36,6 +36,7 @@ admin interface can't make them time out.
 - [Security](#security)
 - [Development](#development)
 - [Contributing](#contributing)
+- [Maintainers](#maintainers)
 - [License](#license)
 
 ## Quick start
@@ -286,6 +287,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow and [test/README.md
 
 Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md)
 first. Report security issues privately, see [SECURITY.md](SECURITY.md).
+
+## Maintainers
+
+- Slava L. ([@slucheninov](https://github.com/slucheninov)), <slucheninov@gmail.com>
 
 ## License
 

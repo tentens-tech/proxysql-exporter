@@ -20,6 +20,8 @@ We take security bugs seriously. We appreciate your efforts to responsibly discl
 Instead, report them privately through GitHub Security Advisories:
 [**Report a vulnerability**](https://github.com/tentens-tech/proxysql-exporter/security/advisories/new)
 (the "Security" tab of the repository, then "Report a vulnerability").
+If you cannot use GitHub Security Advisories, email the maintainer at
+<slucheninov@gmail.com>.
 
 Please include the following information in your report:
 
