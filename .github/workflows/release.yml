@@ -172,7 +172,8 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
-            type=semver,pattern=v{{version}}
+            # prefix keeps the v of prerelease tags, e.g. v1.3.0-rc.1
+            type=semver,pattern={{version}},prefix=v
             type=semver,pattern=v{{major}}.{{minor}}
             type=semver,pattern=v{{major}}
           flavor: |
@@ -253,8 +254,9 @@ jobs:
           Binaries for linux/amd64 and linux/arm64 and their \`checksums.txt\` are attached below.
 
           \`\`\`bash
-          curl -fsSL https://github.com/$REPO/releases/download/$RELEASE_TAG/proxysql-exporter_${RELEASE_TAG}_linux_amd64.tar.gz | tar xz proxysql-exporter
+          curl -fsSLO https://github.com/$REPO/releases/download/$RELEASE_TAG/proxysql-exporter_${RELEASE_TAG}_linux_amd64.tar.gz
           gh attestation verify proxysql-exporter_${RELEASE_TAG}_linux_amd64.tar.gz --repo $REPO
+          tar xzf proxysql-exporter_${RELEASE_TAG}_linux_amd64.tar.gz proxysql-exporter
           \`\`\`
 
           NOTES

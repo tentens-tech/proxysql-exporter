@@ -42,8 +42,11 @@ admin interface can't make them time out.
 
 ### Docker
 
+The exporter has to reach the ProxySQL admin interface. With ProxySQL in a container, run the exporter in the same
+Docker network (`proxysql-net` here) and use the container name of ProxySQL in the DSN:
+
 ```sh
-docker run -d -p 9032:9032 \
+docker run -d --network proxysql-net -p 9032:9032 \
   -e MYSQL_DSN='radmin:radmin@tcp(proxysql:6032)/stats' \
   ghcr.io/tentens-tech/proxysql-exporter:latest
 
@@ -162,11 +165,14 @@ are escaped and can't change the query. Patterns can't contain commas.
 
 The exporter needs a user of `admin-admin_credentials`: the users of `admin-stats_credentials` can't read
 `runtime_mysql_replication_hostgroups`. ProxySQL accepts the default `admin` user only from localhost, so a sidecar
-in the ProxySQL pod can use it, while an exporter in another pod or host needs one more admin user:
+in the ProxySQL pod can use it, while an exporter in another pod or host needs one more admin user. The variable
+holds all admin users separated by `;`, so append the new one to the current value instead of replacing it:
 
 ```sql
 -- on the ProxySQL admin interface
-UPDATE global_variables SET variable_value = 'admin:admin;exporter:change-me'
+SELECT variable_value FROM global_variables WHERE variable_name = 'admin-admin_credentials';
+-- keep every user from the result and append the exporter
+UPDATE global_variables SET variable_value = variable_value || ';exporter:change-me'
  WHERE variable_name = 'admin-admin_credentials';
 LOAD ADMIN VARIABLES TO RUNTIME;
 SAVE ADMIN VARIABLES TO DISK;

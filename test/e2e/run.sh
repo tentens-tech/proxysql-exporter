@@ -78,14 +78,16 @@ waitcheck() {
 # All helpers act on the current exporter $CUR and its tools container $CUR-tools
 tools()    { docker exec "$CUR-tools" "$@"; }
 # metrics: the /metrics page of the current exporter
-metrics()  { tools curl -sf localhost:9032/metrics; }
+# (requests time out, so a hanging exporter fails a check instead of blocking it)
+metrics()  { tools curl -sf -m 5 localhost:9032/metrics; }
 # has <regex>: the /metrics page has a line matching the extended regex
 has()      { LAST_RE=$1; metrics | grep -E -- "$1"; }
-# lacks <regex>
-lacks()    { LAST_RE=$1; ! metrics | grep -E -- "$1"; }
-# count <regex>: the number of /metrics lines matching the regex
-count()    { metrics | grep -cE -- "$1" || true; }
-http_code() { tools curl -s -o /dev/null -w '%{http_code}' "$@"; }
+# lacks <regex>: /metrics was read and has no line matching the regex
+lacks()    { LAST_RE=$1; local m; m=$(metrics) || return 1; ! grep -E -- "$1" <<<"$m"; }
+# count <regex>: the number of /metrics lines matching the regex, fails
+# (prints nothing) when /metrics can't be read
+count()    { local m; m=$(metrics) || return 1; grep -cE -- "$1" <<<"$m" || true; }
+http_code() { tools curl -s -m 5 -o /dev/null -w '%{http_code}' "$@"; }
 # code <expected> <curl args...>
 code()     { [ "$(http_code "${@:2}")" = "$1" ]; }
 logs()     { docker logs "$CUR" 2>&1; }
@@ -194,15 +196,15 @@ suite_config() {
   docker rm -f "$CUR" >/dev/null
 
   start port -e METRICS_PORT=9100
-  waitcheck "METRICS_PORT=9100 is used" 15 eval 'tools curl -sf localhost:9100/metrics | grep -q "^proxysql_up 1"'
+  waitcheck "METRICS_PORT=9100 is used" 15 eval 'tools curl -sf -m 5 localhost:9100/metrics | grep -q "^proxysql_up 1"'
   finish
 }
 
 suite_metrics() {
   start metrics
   waitcheck "proxysql_up is 1" 30 has '^proxysql_up 1$'
-  check "/health" eval '[ "$(tools curl -sf localhost:9032/health)" = ok ]'
-  check "/ links to /metrics" eval 'tools curl -sf localhost:9032/ | grep -q "href=\"/metrics\""'
+  check "/health" eval '[ "$(tools curl -sf -m 5 localhost:9032/health)" = ok ]'
+  check "/ links to /metrics" eval 'tools curl -sf -m 5 localhost:9032/ | grep -q "href=\"/metrics\""'
   check "unknown path is 404" code 404 localhost:9032/nope
   check "build info" has '^proxysql_exporter_build_info\{goversion="go1\.[0-9.]+",version="[^"]+"\} 1$'
   check "no collection errors" has '^proxysql_exporter_collect_errors_total\{collector="query_digest"\} 0$'

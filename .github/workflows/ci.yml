@@ -396,6 +396,8 @@ jobs:
           path: test/e2e/.logs/
           retention-days: 7
           if-no-files-found: ignore
+          # .logs is a hidden directory, upload-artifact skips it by default
+          include-hidden-files: true
 
   # The single check to require in the branch ruleset: it passes when every job
   # passed or was skipped because the PR only changes documentation.

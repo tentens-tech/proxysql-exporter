@@ -16,8 +16,9 @@ services:
     image: proxysql/proxysql:3.0.13
     depends_on: [mariadb]
     ports:
-      - "6032:6032"   # admin interface, for an exporter started with go run
-      - "6033:6033"   # MySQL interface
+      # localhost only: proxysql.cnf has a well-known admin password
+      - "127.0.0.1:6032:6032"   # admin interface, for an exporter started with go run
+      - "127.0.0.1:6033:6033"   # MySQL interface
     volumes:
       - ./proxysql.cnf:/etc/proxysql.cnf:ro
 
